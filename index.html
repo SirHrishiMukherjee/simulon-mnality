@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulon Mnality</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0e0f1a;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+    }
+    header {
+      margin-top: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    #symbol {
+      position: relative;
+      width: 300px;
+      height: 400px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      transform: rotate(180deg);
+    }
+    .input-strand {
+      position: absolute;
+      bottom: 0;
+      width: 6px;
+      height: 150px;
+      background: #6ef;
+      z-index: 2;
+    }
+    .output-strand {
+      position: absolute;
+      width: 4px;
+      height: 100px;
+      background: #89a;
+      transform-origin: top center;
+      transition: background 0.3s, box-shadow 0.3s;
+      border-radius: 50%;
+    }
+    .lit {
+      background: #6ef !important;
+      box-shadow: 0 0 10px #6ef;
+    }
+    .controls {
+      text-align: center;
+    }
+    input[type=range], input[type=number] {
+      width: 300px;
+      margin-top: 10px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #333;
+      color: #fff;
+      border: 1px solid #555;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #444;
+    }
+    footer {
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #aaa;
+      position: relative;
+    }
+    #year-flash {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Simulon Mnality</header>
+
+  <div id="symbol" onclick="toggleSymbol()">
+    <div class="input-strand"></div>
+  </div>
+
+  <div class="controls">
+    <label>Output Dimensionality: <span id="strand-count">3</span></label><br/>
+    <input type="range" id="rangeInput" min="2" max="256" value="3" oninput="syncInputs(this.value)" />
+    <br/>
+    <input type="number" id="numberInput" min="2" max="256" value="3" oninput="syncInputs(this.value)" />
+    <br/>
+    <button onclick="lightRandomStrand(true)">Light Up Random Strand</button>
+  </div>
+
+  <footer>
+    <span id="copyright">&copy; Hrishi Mukherjee Horizons 2028</span>
+    <div id="year-flash">2028</div>
+  </footer>
+
+  <script>
+    const symbol = document.getElementById('symbol');
+    const strandCountLabel = document.getElementById('strand-count');
+    const rangeInput = document.getElementById('rangeInput');
+    const numberInput = document.getElementById('numberInput');
+    const copyright = document.getElementById('copyright');
+    const yearFlash = document.getElementById('year-flash');
+    let strandCount = 3;
+
+    function syncInputs(value) {
+      const val = Math.min(Math.max(2, parseInt(value)), 256);
+      rangeInput.value = val;
+      numberInput.value = val;
+      updateStrands(val);
+    }
+
+    function updateStrands(count) {
+      strandCount = parseInt(count);
+      strandCountLabel.textContent = count;
+      updateCopyrightYear();
+      renderStrands();
+    }
+
+    function updateCopyrightYear() {
+      const year = 2025 + strandCount;
+      copyright.innerHTML = `&copy; Hrishi Mukherjee Horizons ${year}`;
+      yearFlash.textContent = year;
+    }
+
+    function flashYear() {
+      yearFlash.style.color = "#6ef";
+      yearFlash.style.opacity = 1;
+      yearFlash.style.transition = "opacity 0.5s ease-out";
+      setTimeout(() => {
+        yearFlash.style.opacity = 0;
+      }, 500);
+    }
+
+    function renderStrands() {
+      document.querySelectorAll('.output-strand').forEach(el => el.remove());
+
+      const originX = symbol.clientWidth / 2;
+      const originY = symbol.clientHeight - 150;
+
+      for (let i = 0; i < strandCount; i++) {
+        const strand = document.createElement('div');
+        strand.classList.add('output-strand');
+
+        const angle = (Math.PI / 2) * (i / (strandCount - 1)) - Math.PI / 4;
+        const dx = 100 * Math.sin(angle);
+        const dy = 100 * Math.cos(angle);
+
+        strand.style.top = `${originY}px`;
+        strand.style.left = `${originX + dx}px`;
+        strand.style.transform = `rotate(${angle * 180 / Math.PI}deg)`;
+
+        strand.onclick = (e) => {
+          e.stopPropagation();
+          strand.classList.toggle('lit');
+          flashYear();
+        };
+
+        symbol.appendChild(strand);
+      }
+    }
+
+    function toggleSymbol() {
+      symbol.classList.toggle('lit');
+    }
+
+    function lightRandomStrand(fromButton = false) {
+      const strands = document.querySelectorAll('.output-strand');
+      if (strands.length === 0) return;
+      const index = Math.floor(Math.random() * strands.length);
+      strands[index].classList.add('lit');
+      flashYear();
+    }
+
+    renderStrands();
+  </script>
+</body>
+</html>
